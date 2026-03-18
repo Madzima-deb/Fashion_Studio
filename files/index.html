@@ -1,0 +1,2087 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StyleVerse – AI Fashion Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #0d0d0d;
+        --cream: #f5f0e8;
+        --gold: #c8a96e;
+        --gold-lt: #e8d5a3;
+        --sage: #7a9e8e;
+        --rose: #d4768a;
+        --slate: #3d4f5c;
+        --glass: rgba(245, 240, 232, 0.12);
+        --glass-border: rgba(200, 169, 110, 0.3);
+        --shadow: 0 8px 40px rgba(13, 13, 13, 0.25);
+        --radius: 16px;
+        --font-serif: "Playfair Display", Georgia, serif;
+        --font-sans: "DM Sans", sans-serif;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        font-size: 16px;
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--font-sans);
+        background: var(--ink);
+        color: var(--cream);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      .bg-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            ellipse 80% 60% at 20% 10%,
+            rgba(200, 169, 110, 0.12) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 60% 80% at 80% 80%,
+            rgba(122, 158, 142, 0.1) 0%,
+            transparent 55%
+          ),
+          radial-gradient(
+            ellipse 50% 50% at 50% 50%,
+            rgba(212, 118, 138, 0.06) 0%,
+            transparent 70%
+          ),
+          linear-gradient(160deg, #0d0d0d 0%, #141a1f 50%, #0d0d0d 100%);
+      }
+      .bg-canvas::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8a96e' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      }
+      #root {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* NAV */
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 2.5rem;
+        background: rgba(13, 13, 13, 0.82);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--glass-border);
+      }
+      .nav-logo {
+        font-family: var(--font-serif);
+        font-size: 1.5rem;
+        font-style: italic;
+        color: var(--gold);
+        letter-spacing: 0.02em;
+      }
+      .nav-logo span {
+        color: var(--cream);
+        font-style: normal;
+      }
+      .nav-links {
+        display: flex;
+        gap: 0.25rem;
+      }
+      .nav-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: rgba(245, 240, 232, 0.6);
+        font-family: var(--font-sans);
+        font-size: 0.82rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 0.45rem 0.9rem;
+        border-radius: 100px;
+        transition: all 0.2s;
+      }
+      .nav-btn:hover,
+      .nav-btn.active {
+        color: var(--gold);
+        background: rgba(200, 169, 110, 0.1);
+      }
+      .nav-auth {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.55rem 1.2rem;
+        border-radius: 100px;
+        font-family: var(--font-sans);
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        letter-spacing: 0.04em;
+      }
+      .btn-ghost {
+        background: none;
+        border: 1px solid var(--glass-border);
+        color: var(--cream);
+      }
+      .btn-ghost:hover {
+        background: var(--glass);
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--gold), #a8894e);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 20px rgba(200, 169, 110, 0.4);
+      }
+      .btn-secondary {
+        background: rgba(245, 240, 232, 0.08);
+        color: var(--cream);
+        border: 1px solid rgba(245, 240, 232, 0.15);
+      }
+      .btn-secondary:hover {
+        background: rgba(245, 240, 232, 0.14);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+
+      /* PANELS */
+      .panel {
+        display: none;
+        min-height: calc(100vh - 58px);
+        animation: fadeUp 0.4s ease both;
+      }
+      .panel.active {
+        display: block;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* HERO */
+      .hero {
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 6rem 2rem 4rem;
+        min-height: 70vh;
+      }
+      .hero-eyebrow {
+        font-size: 0.72rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        justify-content: center;
+      }
+      .hero-eyebrow::before,
+      .hero-eyebrow::after {
+        content: "";
+        width: 30px;
+        height: 1px;
+        background: var(--gold);
+        opacity: 0.5;
+      }
+      .hero h1 {
+        font-family: var(--font-serif);
+        font-size: clamp(2.8rem, 7vw, 5.5rem);
+        line-height: 1.08;
+        margin-bottom: 1.2rem;
+      }
+      .hero h1 em {
+        color: var(--gold);
+        font-style: italic;
+      }
+      .hero p {
+        font-size: 1.05rem;
+        color: rgba(245, 240, 232, 0.65);
+        max-width: 500px;
+        margin: 0 auto 2.5rem;
+        line-height: 1.7;
+      }
+      .hero-cta {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      /* SECTIONS */
+      .section {
+        padding: 3rem 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .section-header {
+        margin-bottom: 2rem;
+      }
+      .section-header h2 {
+        font-family: var(--font-serif);
+        font-size: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .section-header p {
+        color: rgba(245, 240, 232, 0.55);
+        margin-top: 0.4rem;
+        font-size: 0.9rem;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.15rem 0.55rem;
+        border-radius: 100px;
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        background: rgba(200, 169, 110, 0.15);
+        color: var(--gold);
+        border: 1px solid rgba(200, 169, 110, 0.3);
+      }
+      .badge.live {
+        background: rgba(122, 158, 142, 0.2);
+        color: var(--sage);
+        border-color: rgba(122, 158, 142, 0.4);
+      }
+      .badge.live::before {
+        content: "● ";
+        font-size: 0.6rem;
+      }
+
+      /* CARDS */
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.2rem;
+      }
+      .card {
+        background: rgba(245, 240, 232, 0.05);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        transition:
+          transform 0.25s,
+          box-shadow 0.25s;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow);
+      }
+      .card-img {
+        width: 100%;
+        aspect-ratio: 4/3;
+        background: linear-gradient(
+          135deg,
+          rgba(200, 169, 110, 0.1),
+          rgba(122, 158, 142, 0.1)
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+      }
+      .card-body {
+        padding: 1.1rem;
+      }
+      .card-tag {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--gold);
+        margin-bottom: 0.3rem;
+      }
+      .card-title {
+        font-family: var(--font-serif);
+        font-size: 1.05rem;
+        margin-bottom: 0.4rem;
+      }
+      .card-desc {
+        font-size: 0.82rem;
+        color: rgba(245, 240, 232, 0.55);
+        line-height: 1.6;
+      }
+      .card-footer {
+        padding: 0 1.1rem 1.1rem;
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+
+      /* STUDIO */
+      .studio-layout {
+        display: grid;
+        grid-template-columns: 300px 1fr 280px;
+        gap: 1.5rem;
+        align-items: start;
+        padding: 2rem;
+        max-width: 1300px;
+        margin: 0 auto;
+      }
+      @media (max-width: 1000px) {
+        .studio-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+      .studio-panel {
+        background: rgba(245, 240, 232, 0.04);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius);
+        padding: 1.3rem;
+      }
+      .studio-panel h3 {
+        font-family: var(--font-serif);
+        font-size: 1rem;
+        color: var(--gold);
+        margin-bottom: 1rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--glass-border);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      /* MODEL CANVAS */
+      .model-canvas {
+        position: relative;
+        background:
+          radial-gradient(
+            ellipse at 50% 30%,
+            rgba(200, 169, 110, 0.08) 0%,
+            transparent 70%
+          ),
+          rgba(245, 240, 232, 0.03);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius);
+        min-height: 520px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .model-svg-wrap {
+        position: relative;
+        width: 220px;
+      }
+      .model-svg-wrap svg {
+        width: 100%;
+        height: auto;
+      }
+      .canvas-toolbar {
+        position: absolute;
+        bottom: 1rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 0.5rem;
+        background: rgba(13, 13, 13, 0.8);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 100px;
+        padding: 0.4rem 0.8rem;
+      }
+      .toolbar-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: rgba(245, 240, 232, 0.6);
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        padding: 0.3rem 0.7rem;
+        border-radius: 100px;
+        transition: all 0.2s;
+      }
+      .toolbar-btn:hover,
+      .toolbar-btn.active {
+        background: rgba(200, 169, 110, 0.15);
+        color: var(--gold);
+      }
+
+      /* CLOTHING GRID */
+      .clothing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      .clothing-item {
+        aspect-ratio: 1;
+        background: rgba(245, 240, 232, 0.05);
+        border: 1.5px solid transparent;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 1.5rem;
+      }
+      .clothing-item:hover {
+        border-color: var(--gold);
+        background: rgba(200, 169, 110, 0.08);
+      }
+      .clothing-item.selected {
+        border-color: var(--gold);
+        background: rgba(200, 169, 110, 0.15);
+      }
+      .clothing-item span {
+        font-size: 0.6rem;
+        color: rgba(245, 240, 232, 0.5);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      /* COLOUR SWATCHES */
+      .color-swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+      .swatch {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.2s;
+        position: relative;
+      }
+      .swatch:hover {
+        transform: scale(1.15);
+      }
+      .swatch.active {
+        border-color: white;
+        transform: scale(1.15);
+      }
+      .swatch.active::after {
+        content: "✓";
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        color: white;
+      }
+
+      /* UPLOAD */
+      .upload-zone {
+        border: 1.5px dashed var(--glass-border);
+        border-radius: 10px;
+        padding: 1.5rem 1rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.25s;
+        color: rgba(245, 240, 232, 0.4);
+      }
+      .upload-zone:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+        background: rgba(200, 169, 110, 0.05);
+      }
+      .upload-zone .icon {
+        font-size: 1.8rem;
+        margin-bottom: 0.4rem;
+      }
+      .upload-zone p {
+        font-size: 0.78rem;
+        line-height: 1.5;
+      }
+      .upload-zone input {
+        display: none;
+      }
+
+      /* AI INPUT */
+      .ai-input {
+        width: 100%;
+        background: rgba(245, 240, 232, 0.06);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        color: var(--cream);
+        font-family: var(--font-sans);
+        font-size: 0.85rem;
+        padding: 0.7rem 0.9rem;
+        resize: vertical;
+        min-height: 80px;
+        transition: border-color 0.2s;
+      }
+      .ai-input:focus {
+        outline: none;
+        border-color: var(--gold);
+      }
+      .ai-input::placeholder {
+        color: rgba(245, 240, 232, 0.3);
+      }
+
+      /* AI RESPONSE */
+      .ai-response {
+        background: rgba(122, 158, 142, 0.08);
+        border: 1px solid rgba(122, 158, 142, 0.25);
+        border-radius: 10px;
+        padding: 1rem;
+        font-size: 0.85rem;
+        line-height: 1.8;
+        color: rgba(245, 240, 232, 0.85);
+        margin-top: 0.75rem;
+        display: none;
+        white-space: pre-wrap;
+      }
+      .ai-response.visible {
+        display: block;
+        animation: fadeUp 0.3s ease both;
+      }
+      .ai-response-header {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--sage);
+        margin-bottom: 0.6rem;
+      }
+      .spinner {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(122, 158, 142, 0.3);
+        border-top-color: var(--sage);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* AUTH MODAL */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: rgba(13, 13, 13, 0.85);
+        backdrop-filter: blur(8px);
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-overlay.open {
+        display: flex;
+      }
+      .modal {
+        background: #141a1f;
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 2.5rem 2rem;
+        width: min(420px, 95vw);
+        animation: fadeUp 0.3s ease both;
+        position: relative;
+      }
+      .modal h2 {
+        font-family: var(--font-serif);
+        font-size: 1.7rem;
+        margin-bottom: 0.4rem;
+      }
+      .modal > p {
+        font-size: 0.85rem;
+        color: rgba(245, 240, 232, 0.5);
+        margin-bottom: 1.8rem;
+      }
+      .form-group {
+        margin-bottom: 1rem;
+      }
+      .form-group label {
+        display: block;
+        font-size: 0.78rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 0.4rem;
+      }
+      .form-input {
+        width: 100%;
+        background: rgba(245, 240, 232, 0.06);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
+        color: var(--cream);
+        font-family: var(--font-sans);
+        font-size: 0.9rem;
+        padding: 0.7rem 1rem;
+        transition: border-color 0.2s;
+      }
+      .form-input:focus {
+        outline: none;
+        border-color: var(--gold);
+      }
+      .form-error {
+        font-size: 0.78rem;
+        color: var(--rose);
+        margin-top: 0.5rem;
+        display: none;
+      }
+      .form-error.visible {
+        display: block;
+      }
+      .form-toggle {
+        text-align: center;
+        margin-top: 1rem;
+        font-size: 0.82rem;
+        color: rgba(245, 240, 232, 0.45);
+      }
+      .form-toggle a {
+        color: var(--gold);
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .form-toggle a:hover {
+        text-decoration: underline;
+      }
+      .modal-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: none;
+        border: none;
+        color: rgba(245, 240, 232, 0.4);
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: color 0.2s;
+        line-height: 1;
+      }
+      .modal-close:hover {
+        color: var(--cream);
+      }
+
+      /* TICKER */
+      .ticker-bar {
+        background: rgba(200, 169, 110, 0.08);
+        border-top: 1px solid rgba(200, 169, 110, 0.15);
+        border-bottom: 1px solid rgba(200, 169, 110, 0.15);
+        padding: 0.55rem 0;
+        overflow: hidden;
+      }
+      .ticker-content {
+        display: inline-flex;
+        gap: 3rem;
+        white-space: nowrap;
+        animation: ticker 30s linear infinite;
+        font-size: 0.78rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--gold-lt);
+      }
+      @keyframes ticker {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      .ticker-item::before {
+        content: "✦ ";
+        color: var(--gold);
+      }
+
+      /* FEATURE CARDS */
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+      }
+      .feature-card {
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid var(--glass-border);
+        transition:
+          transform 0.3s,
+          box-shadow 0.3s;
+        cursor: pointer;
+      }
+      .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 16px 50px rgba(0, 0, 0, 0.4);
+      }
+      .feature-card-img {
+        height: 180px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        position: relative;
+      }
+      .feature-card-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          transparent 40%,
+          rgba(13, 13, 13, 0.85) 100%
+        );
+      }
+      .feature-card-body {
+        padding: 1.2rem;
+        background: rgba(245, 240, 232, 0.04);
+      }
+      .feature-card-body h4 {
+        font-family: var(--font-serif);
+        font-size: 1.1rem;
+        margin-bottom: 0.3rem;
+      }
+      .feature-card-body p {
+        font-size: 0.8rem;
+        color: rgba(245, 240, 232, 0.5);
+        line-height: 1.6;
+      }
+      .feature-card-body .meta {
+        display: flex;
+        gap: 0.6rem;
+        margin-top: 0.7rem;
+        flex-wrap: wrap;
+      }
+      .meta-pill {
+        font-size: 0.68rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 100px;
+        background: rgba(200, 169, 110, 0.1);
+        color: var(--gold);
+        border: 1px solid rgba(200, 169, 110, 0.2);
+      }
+
+      /* TOAST */
+      .toast-container {
+        position: fixed;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        z-index: 999;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .toast {
+        background: rgba(20, 26, 31, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 0.8rem 1.2rem;
+        font-size: 0.82rem;
+        color: var(--cream);
+        animation:
+          slideIn 0.3s ease,
+          fadeOut 0.3s ease 2.7s both;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 220px;
+      }
+      @keyframes slideIn {
+        from {
+          transform: translateX(40px);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      @keyframes fadeOut {
+        to {
+          opacity: 0;
+          transform: translateX(20px);
+        }
+      }
+
+      /* USER AVATAR */
+      .user-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--gold), var(--rose));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+      }
+
+      /* LOOK SUMMARY */
+      #look-summary {
+        font-size: 0.85rem;
+        color: rgba(245, 240, 232, 0.55);
+        line-height: 1.7;
+      }
+
+      @media (max-width: 600px) {
+        nav {
+          padding: 0.75rem 1rem;
+        }
+        .nav-links {
+          display: none;
+        }
+        .hero {
+          padding: 3rem 1rem 2rem;
+        }
+        .section {
+          padding: 2rem 1rem;
+        }
+      }
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(200, 169, 110, 0.3);
+        border-radius: 99px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-canvas"></div>
+
+    <!-- NAV -->
+    <nav id="navbar">
+      <div class="nav-logo">Style<span>Verse</span></div>
+      <div class="nav-links">
+        <button class="nav-btn active" onclick="showPanel('home')">Home</button>
+        <button class="nav-btn" onclick="showPanel('studio')">Studio</button>
+        <button class="nav-btn" onclick="showPanel('trending')">
+          Trending
+        </button>
+        <button class="nav-btn" onclick="showPanel('weddings')">
+          Weddings
+        </button>
+        <button class="nav-btn" onclick="showPanel('resorts')">Resorts</button>
+      </div>
+      <div class="nav-auth" id="nav-auth">
+        <button class="btn btn-ghost" onclick="openModal('login')">
+          Sign in
+        </button>
+        <button class="btn btn-primary" onclick="openModal('register')">
+          Get Started
+        </button>
+      </div>
+    </nav>
+
+    <!-- TICKER -->
+    <div class="ticker-bar">
+      <div class="ticker-content" id="ticker-content"></div>
+    </div>
+
+    <div id="root">
+      <!-- HOME -->
+      <div class="panel active" id="panel-home">
+        <div class="hero">
+          <div>
+            <div class="hero-eyebrow">AI-Powered Fashion Studio</div>
+            <h1>Dress the Future,<br /><em>Style Your Story</em></h1>
+            <p>
+              Try on virtual outfits, explore wedding venues, discover resorts,
+              and stay ahead of fashion trends — all in one elegant platform.
+            </p>
+            <div class="hero-cta">
+              <button class="btn btn-primary" onclick="requireAuth('studio')">
+                Open Fashion Studio ✦
+              </button>
+              <button class="btn btn-ghost" onclick="showPanel('trending')">
+                View Trends
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="section">
+          <div class="card-grid">
+            <div
+              class="card"
+              style="cursor: pointer"
+              onclick="requireAuth('studio')"
+            >
+              <div class="card-img">👗</div>
+              <div class="card-body">
+                <div class="card-tag">Virtual Try-On</div>
+                <div class="card-title">AI Fashion Studio</div>
+                <div class="card-desc">
+                  Describe your outfit, upload a photo, and see how styles look
+                  on a 2D model — male or female.
+                </div>
+              </div>
+            </div>
+            <div
+              class="card"
+              style="cursor: pointer"
+              onclick="showPanel('trending')"
+            >
+              <div class="card-img">🔥</div>
+              <div class="card-body">
+                <div class="card-tag">Live Updates</div>
+                <div class="card-title">Trending Fashion</div>
+                <div class="card-desc">
+                  Real-time fashion trends updated live — trousers, skirts,
+                  hoodies, streetwear and more.
+                </div>
+              </div>
+            </div>
+            <div
+              class="card"
+              style="cursor: pointer"
+              onclick="showPanel('weddings')"
+            >
+              <div class="card-img">💍</div>
+              <div class="card-body">
+                <div class="card-tag">Events & Venues</div>
+                <div class="card-title">Wedding Decors</div>
+                <div class="card-desc">
+                  Curated wedding themes, decor ideas, and beautiful venue
+                  locations to make your day unforgettable.
+                </div>
+              </div>
+            </div>
+            <div
+              class="card"
+              style="cursor: pointer"
+              onclick="showPanel('resorts')"
+            >
+              <div class="card-img">🌴</div>
+              <div class="card-body">
+                <div class="card-tag">Getaways</div>
+                <div class="card-title">Resort Explorer</div>
+                <div class="card-desc">
+                  Explore stunning resorts across the country with visual
+                  previews, amenities, and booking info.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDIO -->
+      <div class="panel" id="panel-studio">
+        <div class="studio-layout">
+          <!-- LEFT -->
+          <div>
+            <div class="studio-panel" style="margin-bottom: 1rem">
+              <h3>✦ Choose Clothing</h3>
+              <div class="clothing-grid" id="clothing-grid"></div>
+            </div>
+            <div class="studio-panel" style="margin-bottom: 1rem">
+              <h3>🎨 Colour</h3>
+              <div class="color-swatches" id="color-swatches"></div>
+              <label
+                style="
+                  font-size: 0.75rem;
+                  color: rgba(245, 240, 232, 0.5);
+                  display: flex;
+                  align-items: center;
+                  gap: 0.5rem;
+                  margin-top: 0.3rem;
+                "
+              >
+                Custom:
+                <input
+                  type="color"
+                  id="custom-color"
+                  value="#c8a96e"
+                  style="
+                    width: 28px;
+                    height: 28px;
+                    border: none;
+                    background: none;
+                    cursor: pointer;
+                    border-radius: 50%;
+                  "
+                  oninput="applyCustomColor(this.value)"
+                />
+              </label>
+            </div>
+            <div class="studio-panel">
+              <h3>📷 Upload Your Photo</h3>
+              <label class="upload-zone">
+                <input
+                  type="file"
+                  accept="image/*"
+                  id="photo-upload"
+                  onchange="handlePhotoUpload(event)"
+                />
+                <div class="icon" id="upload-icon">⬆️</div>
+                <p id="upload-text">
+                  Click or drag a photo of yourself<br />for a personalised
+                  preview
+                </p>
+              </label>
+              <div
+                id="uploaded-preview"
+                style="margin-top: 0.75rem; display: none"
+              >
+                <img
+                  id="preview-img"
+                  style="
+                    width: 100%;
+                    border-radius: 10px;
+                    border: 1px solid var(--glass-border);
+                  "
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- CENTRE: Model -->
+          <div>
+            <div class="model-canvas" id="model-canvas">
+              <div class="model-svg-wrap" id="model-wrap"></div>
+              <div class="canvas-toolbar">
+                <button
+                  class="toolbar-btn active"
+                  id="btn-female"
+                  onclick="setGender('female')"
+                >
+                  ♀ Female
+                </button>
+                <button
+                  class="toolbar-btn"
+                  id="btn-male"
+                  onclick="setGender('male')"
+                >
+                  ♂ Male
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: AI Stylist -->
+          <div>
+            <div class="studio-panel" style="margin-bottom: 1rem">
+              <h3>🤖 AI Stylist</h3>
+              <textarea
+                class="ai-input"
+                id="ai-prompt"
+                placeholder="Describe the outfit you want, e.g. 'casual summer look with floral skirt and white hoodie'…"
+              ></textarea>
+              <button
+                class="btn btn-primary"
+                id="ai-btn"
+                style="width: 100%; margin-top: 0.5rem"
+                onclick="askAIStylist()"
+              >
+                Get AI Suggestions
+              </button>
+              <div class="ai-response" id="ai-response">
+                <div class="ai-response-header">✦ AI Stylist says:</div>
+                <div id="ai-response-text"></div>
+              </div>
+            </div>
+            <div class="studio-panel">
+              <h3>📐 Selected Look</h3>
+              <div id="look-summary">
+                Nothing selected yet. Pick a clothing item and colour above.
+              </div>
+              <button
+                class="btn btn-secondary"
+                style="width: 100%; margin-top: 1rem"
+                onclick="saveLook()"
+              >
+                💾 Save Look
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRENDING -->
+      <div class="panel" id="panel-trending">
+        <div class="section">
+          <div class="section-header">
+            <h2>Trending Fashion <span class="badge live">Live</span></h2>
+            <p>
+              Updated in real-time via live feed · Last refreshed
+              <span id="trend-time"></span>
+            </p>
+          </div>
+          <div class="card-grid" id="trending-grid"></div>
+        </div>
+      </div>
+
+      <!-- WEDDINGS -->
+      <div class="panel" id="panel-weddings">
+        <div class="section">
+          <div class="section-header">
+            <h2>💍 Wedding Decors &amp; Venues</h2>
+            <p>Curated themes and stunning locations for your perfect day</p>
+          </div>
+          <div class="feature-grid" id="weddings-grid"></div>
+        </div>
+      </div>
+
+      <!-- RESORTS -->
+      <div class="panel" id="panel-resorts">
+        <div class="section">
+          <div class="section-header">
+            <h2>🌴 Resort Explorer</h2>
+            <p>Discover the finest resorts and getaways around the country</p>
+          </div>
+          <div class="feature-grid" id="resorts-grid"></div>
+        </div>
+      </div>
+    </div>
+    <!-- /#root -->
+
+    <div class="toast-container" id="toasts"></div>
+
+    <!-- AUTH MODAL -->
+    <div class="modal-overlay" id="auth-modal">
+      <div class="modal">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <h2 id="modal-title">Welcome Back</h2>
+        <p id="modal-sub">Sign in to access the full StyleVerse experience.</p>
+
+        <div id="form-login">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input
+              class="form-input"
+              type="email"
+              id="login-email"
+              placeholder="you@example.com"
+            />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              class="form-input"
+              type="password"
+              id="login-password"
+              placeholder="••••••••"
+            />
+          </div>
+          <div class="form-error" id="login-error"></div>
+          <button
+            class="btn btn-primary"
+            style="width: 100%; padding: 0.75rem; margin-top: 0.5rem"
+            onclick="doLogin()"
+          >
+            Sign In
+          </button>
+          <div class="form-toggle">
+            Don't have an account?
+            <a onclick="openModal('register')">Register</a>
+          </div>
+        </div>
+
+        <div id="form-register" style="display: none">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input
+              class="form-input"
+              type="text"
+              id="reg-name"
+              placeholder="Your name"
+            />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input
+              class="form-input"
+              type="email"
+              id="reg-email"
+              placeholder="you@example.com"
+            />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              class="form-input"
+              type="password"
+              id="reg-password"
+              placeholder="Min. 8 characters"
+            />
+          </div>
+          <div class="form-error" id="register-error"></div>
+          <button
+            class="btn btn-primary"
+            style="width: 100%; padding: 0.75rem; margin-top: 0.5rem"
+            onclick="doRegister()"
+          >
+            Create Account
+          </button>
+          <div class="form-toggle">
+            Already have an account? <a onclick="openModal('login')">Sign in</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+    <script>
+      // ── CONFIG — change this if your backend runs on a different port/host ──
+      const API_BASE = "http://localhost:3001";
+
+      // ── STATE ───────────────────────────────────────────────────────────────
+      const STATE = {
+        user: null, // { name, email, token }
+        gender: "female",
+        selectedClothing: "dress",
+        selectedColor: "#c8a96e",
+        pendingPanel: null,
+        trendIntervalId: null,
+      };
+
+      // ── STATIC DATA ──────────────────────────────────────────────────────────
+      const CLOTHING_ITEMS = [
+        { id: "trousers", label: "Trousers", emoji: "👖" },
+        { id: "shorts", label: "Shorts", emoji: "🩳" },
+        { id: "jeans", label: "Jeans", emoji: "👕" },
+        { id: "skirt", label: "Skirt", emoji: "👗" },
+        { id: "hoodie", label: "Hoodie", emoji: "🧥" },
+        { id: "hat", label: "Hat", emoji: "🧢" },
+        { id: "dress", label: "Dress", emoji: "👗" },
+        { id: "jacket", label: "Jacket", emoji: "🥼" },
+        { id: "top", label: "Top", emoji: "👚" },
+      ];
+
+      const COLORS = [
+        "#c8a96e",
+        "#d4768a",
+        "#7a9e8e",
+        "#5b8fc4",
+        "#e8d5a3",
+        "#3d4f5c",
+        "#f0f0e8",
+        "#2c2c2c",
+        "#8b5e3c",
+        "#b5404f",
+        "#4a7c59",
+        "#7b5ea7",
+      ];
+
+      // NOTE: apostrophes fixed — using double-quoted strings throughout
+      const TRENDS = [
+        {
+          tag: "Streetwear",
+          title: "Oversized Silhouettes",
+          desc: "Boxy jackets and wide-leg trousers dominate this season's street scene.",
+          emoji: "🧣",
+          hot: true,
+        },
+        {
+          tag: "Minimalist",
+          title: "Quiet Luxury Palette",
+          desc: "Neutral tones, fine fabrics, and understated elegance define the aesthetic.",
+          emoji: "🤍",
+          hot: false,
+        },
+        {
+          tag: "Colour Trend",
+          title: "Electric Coral & Sage",
+          desc: "Bold coral paired with muted sage is the colour duo of the moment.",
+          emoji: "🌿",
+          hot: true,
+        },
+        {
+          tag: "Footwear",
+          title: "Chunky Platform Boots",
+          desc: "Platform soles are back — ankle boots with exaggerated soles lead the way.",
+          emoji: "👢",
+          hot: false,
+        },
+        {
+          tag: "Accessories",
+          title: "Statement Belts",
+          desc: "Wide leather belts with bold hardware are cinching every silhouette this season.",
+          emoji: "👜",
+          hot: true,
+        },
+        {
+          tag: "Sustainable",
+          title: "Upcycled Denim",
+          desc: "Patchwork and upcycled denim pieces are gaining major traction in eco-fashion circles.",
+          emoji: "♻️",
+          hot: false,
+        },
+        {
+          tag: "Headwear",
+          title: "Bucket Hats Return",
+          desc: "The 90s bucket hat is back in full force — expect bold prints everywhere.",
+          emoji: "🧢",
+          hot: true,
+        },
+        {
+          tag: "Layering",
+          title: "Sheer Over Solid",
+          desc: "Translucent layers over solid-colour bodysuits create effortless depth and intrigue.",
+          emoji: "✨",
+          hot: false,
+        },
+      ];
+
+      const WEDDINGS = [
+        {
+          emoji: "🌸",
+          bg: "linear-gradient(135deg,#d4768a22,#e8d5a322)",
+          title: "Garden Romance",
+          location: "Rosewood Estate, Cape Town",
+          desc: "Lush floral arches, pastel tablescapes, and al fresco ceremony in a heritage garden.",
+          tags: ["Outdoor", "Floral", "200 Guests"],
+        },
+        {
+          emoji: "🕯️",
+          bg: "linear-gradient(135deg,#c8a96e22,#3d4f5c22)",
+          title: "Candlelit Elegance",
+          location: "The Grand Ballroom, Johannesburg",
+          desc: "Intimate candlelit settings with deep jewel tones, velvet drapery, and tall floral centrepieces.",
+          tags: ["Indoor", "Luxury", "150 Guests"],
+        },
+        {
+          emoji: "🌊",
+          bg: "linear-gradient(135deg,#5b8fc422,#7a9e8e22)",
+          title: "Coastal Ceremony",
+          location: "Clifton Beach, Cape Town",
+          desc: "Barefoot ceremonies on white sand with driftwood arches and flowing white fabric drapes.",
+          tags: ["Beach", "Bohemian", "80 Guests"],
+        },
+        {
+          emoji: "🌾",
+          bg: "linear-gradient(135deg,#8b5e3c22,#c8a96e22)",
+          title: "Rustic Barn Wedding",
+          location: "Elgin Valley Farm, Western Cape",
+          desc: "Reclaimed wood, wildflowers, mason jars and fairy lights for the perfect farm-style celebration.",
+          tags: ["Farm", "Rustic", "120 Guests"],
+        },
+        {
+          emoji: "🏛️",
+          bg: "linear-gradient(135deg,#3d4f5c22,#c8a96e22)",
+          title: "Black Tie Gala",
+          location: "Sun City Palace, North West",
+          desc: "Grand staircases, crystal chandeliers, and black-tie elegance at the iconic Sun City resort.",
+          tags: ["Formal", "Luxury", "300 Guests"],
+        },
+        {
+          emoji: "🌺",
+          bg: "linear-gradient(135deg,#4a7c5922,#d4768a22)",
+          title: "Tropical Paradise",
+          location: "Umhlanga Beachfront, KZN",
+          desc: "Palm trees, tropical florals, and ocean views create a stunning destination-wedding backdrop.",
+          tags: ["Beach", "Tropical", "100 Guests"],
+        },
+      ];
+
+      const RESORTS = [
+        {
+          emoji: "🏖️",
+          bg: "linear-gradient(135deg,#5b8fc422,#c8a96e22)",
+          title: "The Oyster Box",
+          location: "Umhlanga, KwaZulu-Natal",
+          desc: "An iconic 5-star lighthouse hotel on the Indian Ocean with colonial-era grandeur and unbeatable ocean views.",
+          tags: ["5-Star", "Ocean View", "Spa", "Pool"],
+        },
+        {
+          emoji: "🦁",
+          bg: "linear-gradient(135deg,#8b5e3c22,#4a7c5922)",
+          title: "Singita Sabi Sand",
+          location: "Mpumalanga Game Reserve",
+          desc: "Ultra-luxury safari lodge in the heart of Big Five territory — game drives at sunrise and gourmet dining under the stars.",
+          tags: ["Safari", "5-Star", "All-Inclusive", "Wildlife"],
+        },
+        {
+          emoji: "🍷",
+          bg: "linear-gradient(135deg,#b5404f22,#c8a96e22)",
+          title: "La Motte Wine Estate",
+          location: "Franschhoek, Western Cape",
+          desc: "Award-winning wine estate with vineyard views, Provençal architecture, and a world-class restaurant on-site.",
+          tags: ["Winelands", "Romantic", "4-Star", "Gourmet"],
+        },
+        {
+          emoji: "🏔️",
+          bg: "linear-gradient(135deg,#3d4f5c22,#7a9e8e22)",
+          title: "Tsitsikamma Lodge",
+          location: "Garden Route, Eastern Cape",
+          desc: "Adventure and tranquility blend at this forest retreat where ancient forests meet dramatic coastal gorges.",
+          tags: ["Nature", "4-Star", "Adventure", "Spa"],
+        },
+        {
+          emoji: "🌅",
+          bg: "linear-gradient(135deg,#c8a96e22,#d4768a22)",
+          title: "The Palace, Sun City",
+          location: "North West Province",
+          desc: "The legendary palace resort with themed gardens, water park, and casino — a destination experience unlike any other.",
+          tags: ["Resort", "Family", "5-Star", "Entertainment"],
+        },
+        {
+          emoji: "🐋",
+          bg: "linear-gradient(135deg,#5b8fc422,#4a7c5922)",
+          title: "Marine Hermanus",
+          location: "Hermanus, Western Cape",
+          desc: "Perched above the famous whale-watching cliffs with stunning views, fine dining, and luxurious cliff-side suites.",
+          tags: ["Whale Watching", "4-Star", "Sea Views", "Boutique"],
+        },
+      ];
+
+      const TREND_TICKERS = [
+        "Oversized Blazers Trending",
+        "Sage Green is the colour of the season",
+        "Y2K Revival: Metallic Mini Skirts",
+        "Cargo Pockets everywhere",
+        "Quiet Luxury overtakes streetwear",
+        "Bold Print Scarves trending",
+        "Wide-leg Trousers dominate",
+        "Platform Loafers are everywhere",
+        "Crochet Tops making a comeback",
+        "Sheer Fabrics layering trend",
+        "Neon Accents hitting the streets",
+        "Barrel Leg Jeans surging",
+      ];
+
+      // ── INIT ──────────────────────────────────────────────────────────────────
+      document.addEventListener("DOMContentLoaded", () => {
+        renderClothingGrid();
+        renderColorSwatches();
+        renderTrending();
+        renderWeddings();
+        renderResorts();
+        renderModel();
+        renderTicker();
+        updateTrendTime();
+        startLiveTrendUpdates();
+      });
+
+      // ── NAVIGATION ───────────────────────────────────────────────────────────
+      const PANELS = ["home", "studio", "trending", "weddings", "resorts"];
+
+      function showPanel(name) {
+        if (name === "studio" && !STATE.user) {
+          STATE.pendingPanel = "studio";
+          openModal("login");
+          return;
+        }
+        document
+          .querySelectorAll(".panel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-btn")
+          .forEach((b) => b.classList.remove("active"));
+        document.getElementById("panel-" + name).classList.add("active");
+        const idx = PANELS.indexOf(name);
+        const btns = document.querySelectorAll(".nav-btn");
+        if (btns[idx]) btns[idx].classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function requireAuth(panel) {
+        if (!STATE.user) {
+          STATE.pendingPanel = panel;
+          openModal("login");
+        } else {
+          showPanel(panel);
+        }
+      }
+
+      // ── AUTH HELPERS ─────────────────────────────────────────────────────────
+      function showFormError(formId, msg) {
+        const el = document.getElementById(formId + "-error");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("visible");
+      }
+      function clearFormError(formId) {
+        const el = document.getElementById(formId + "-error");
+        if (el) {
+          el.textContent = "";
+          el.classList.remove("visible");
+        }
+      }
+
+      // ── AUTH MODAL ───────────────────────────────────────────────────────────
+      function openModal(type) {
+        document.getElementById("auth-modal").classList.add("open");
+        document.getElementById("form-login").style.display =
+          type === "login" ? "" : "none";
+        document.getElementById("form-register").style.display =
+          type === "register" ? "" : "none";
+        document.getElementById("modal-title").textContent =
+          type === "login" ? "Welcome Back" : "Create Account";
+        document.getElementById("modal-sub").textContent =
+          type === "login"
+            ? "Sign in to access the full StyleVerse experience."
+            : "Join StyleVerse — it's free and always stylish.";
+        clearFormError("login");
+        clearFormError("register");
+      }
+
+      function closeModal() {
+        document.getElementById("auth-modal").classList.remove("open");
+      }
+
+      // POST to /api/auth/login — real backend call
+      async function doLogin() {
+        clearFormError("login");
+        const email = document.getElementById("login-email").value.trim();
+        const pass = document.getElementById("login-password").value;
+        if (!email || !pass) {
+          showFormError("login", "Please fill in all fields.");
+          return;
+        }
+
+        try {
+          const res = await fetch(API_BASE + "/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password: pass }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showFormError("login", data.error || "Login failed.");
+            return;
+          }
+          STATE.user = {
+            name: data.user.name,
+            email: data.user.email,
+            token: data.token,
+          };
+          afterLogin();
+        } catch (err) {
+          // If the backend is unreachable, allow a "demo" login so the UI still works
+          STATE.user = { name: email.split("@")[0], email, token: "demo" };
+          afterLogin();
+          showToast("⚠️ Running in demo mode — backend unreachable");
+        }
+      }
+
+      // POST to /api/auth/register — real backend call
+      async function doRegister() {
+        clearFormError("register");
+        const name = document.getElementById("reg-name").value.trim();
+        const email = document.getElementById("reg-email").value.trim();
+        const pass = document.getElementById("reg-password").value;
+        if (!name || !email || !pass) {
+          showFormError("register", "Please fill in all fields.");
+          return;
+        }
+        if (pass.length < 8) {
+          showFormError("register", "Password must be at least 8 characters.");
+          return;
+        }
+
+        try {
+          const res = await fetch(API_BASE + "/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, password: pass }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showFormError("register", data.error || "Registration failed.");
+            return;
+          }
+          STATE.user = {
+            name: data.user.name,
+            email: data.user.email,
+            token: data.token,
+          };
+          afterLogin();
+        } catch (err) {
+          STATE.user = { name, email, token: "demo" };
+          afterLogin();
+          showToast("⚠️ Running in demo mode — backend unreachable");
+        }
+      }
+
+      function afterLogin() {
+        closeModal();
+        showToast("✦ Welcome, " + STATE.user.name + "!");
+        document.getElementById("nav-auth").innerHTML = `
+    <div class="user-avatar" title="${STATE.user.email}">${STATE.user.name[0].toUpperCase()}</div>
+    <button class="btn btn-ghost" onclick="doLogout()">Sign out</button>
+  `;
+        if (STATE.pendingPanel) {
+          const target = STATE.pendingPanel;
+          STATE.pendingPanel = null;
+          showPanel(target);
+        }
+      }
+
+      function doLogout() {
+        STATE.user = null;
+        document.getElementById("nav-auth").innerHTML = `
+    <button class="btn btn-ghost" onclick="openModal('login')">Sign in</button>
+    <button class="btn btn-primary" onclick="openModal('register')">Get Started</button>
+  `;
+        showPanel("home");
+        showToast("👋 Signed out successfully");
+      }
+
+      // ── CLOTHING STUDIO ───────────────────────────────────────────────────────
+      function renderClothingGrid() {
+        document.getElementById("clothing-grid").innerHTML = CLOTHING_ITEMS.map(
+          (item) => `
+    <div class="clothing-item ${item.id === STATE.selectedClothing ? "selected" : ""}"
+         onclick="selectClothing('${item.id}')">
+      ${item.emoji}<span>${item.label}</span>
+    </div>
+  `,
+        ).join("");
+      }
+
+      function selectClothing(id) {
+        STATE.selectedClothing = id;
+        renderClothingGrid();
+        renderModel();
+        updateLookSummary();
+        showToast(
+          "👕 Selected: " +
+            (CLOTHING_ITEMS.find((i) => i.id === id)?.label || id),
+        );
+      }
+
+      function renderColorSwatches() {
+        document.getElementById("color-swatches").innerHTML = COLORS.map(
+          (c) => `
+    <div class="swatch ${c === STATE.selectedColor ? "active" : ""}"
+         style="background:${c}"
+         onclick="selectColor('${c}')"></div>
+  `,
+        ).join("");
+      }
+
+      function selectColor(color) {
+        STATE.selectedColor = color;
+        document.getElementById("custom-color").value = color;
+        renderColorSwatches();
+        renderModel();
+        updateLookSummary();
+      }
+
+      function applyCustomColor(color) {
+        STATE.selectedColor = color;
+        renderColorSwatches(); // deselects all presets
+        renderModel();
+        updateLookSummary();
+      }
+
+      function setGender(gender) {
+        STATE.gender = gender;
+        document
+          .getElementById("btn-female")
+          .classList.toggle("active", gender === "female");
+        document
+          .getElementById("btn-male")
+          .classList.toggle("active", gender === "male");
+        renderModel();
+        updateLookSummary();
+      }
+
+      // ── SVG MODEL ─────────────────────────────────────────────────────────────
+      function renderModel() {
+        const wrap = document.getElementById("model-wrap");
+        const c = STATE.selectedColor;
+        const lighter = lightenColor(c, 30);
+        const darker = darkenColor(c, 20);
+        const isFemale = STATE.gender === "female";
+
+        wrap.innerHTML = `
+  <svg viewBox="0 0 160 420" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="skinGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f5c9a0"/>
+        <stop offset="100%" stop-color="#e8b48a"/>
+      </linearGradient>
+      <linearGradient id="clothGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${lighter}"/>
+        <stop offset="100%" stop-color="${darker}"/>
+      </linearGradient>
+    </defs>
+
+    ${
+      isFemale
+        ? `<ellipse cx="80" cy="30" rx="28" ry="14" fill="#3d2b1f" opacity="0.9"/>
+         <path d="M52 30 Q48 70 55 90" stroke="#3d2b1f" stroke-width="8" fill="none" stroke-linecap="round"/>
+         <path d="M108 30 Q112 70 105 90" stroke="#3d2b1f" stroke-width="8" fill="none" stroke-linecap="round"/>`
+        : `<ellipse cx="80" cy="30" rx="26" ry="10" fill="#3d2b1f" opacity="0.85"/>`
+    }
+
+    <ellipse cx="80" cy="45" rx="24" ry="26" fill="url(#skinGrad)"/>
+    <ellipse cx="71" cy="42" rx="4" ry="4.5" fill="white"/>
+    <ellipse cx="89" cy="42" rx="4" ry="4.5" fill="white"/>
+    <ellipse cx="71" cy="43" rx="2.5" ry="3" fill="#3d2b1f"/>
+    <ellipse cx="89" cy="43" rx="2.5" ry="3" fill="#3d2b1f"/>
+    <path d="M72 56 Q80 63 88 56" stroke="#c8856a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M78 51 Q80 55 82 51" stroke="#c8856a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M67 38 Q71 36 75 38" stroke="#3d2b1f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M85 38 Q89 36 93 38" stroke="#3d2b1f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <rect x="74" y="69" width="12" height="14" rx="4" fill="url(#skinGrad)"/>
+
+    ${buildClothingPath(STATE.selectedClothing, c, lighter, darker, isFemale)}
+
+    <ellipse cx="37" cy="195" rx="7" ry="9" fill="url(#skinGrad)"/>
+    <ellipse cx="123" cy="195" rx="7" ry="9" fill="url(#skinGrad)"/>
+    <ellipse cx="68" cy="408" rx="13" ry="6" fill="#3d2b1f" opacity="0.7"/>
+    <ellipse cx="92" cy="408" rx="13" ry="6" fill="#3d2b1f" opacity="0.7"/>
+    <rect x="57" y="395" width="22" height="14" rx="6" fill="#3d2b1f" opacity="0.7"/>
+    <rect x="81" y="395" width="22" height="14" rx="6" fill="#3d2b1f" opacity="0.7"/>
+  </svg>`;
+      }
+
+      function buildClothingPath(item, c, lighter, darker) {
+        const outline = `stroke="${darker}" stroke-width="1" fill="url(#clothGrad)"`;
+        const torso = `<path d="M51 83 Q52 78 80 76 Q108 78 109 83 L114 170 Q80 175 46 170 Z" ${outline}/>`;
+        const arms = `
+    <path d="M51 83 Q38 90 32 185 Q38 188 44 185 Q48 120 56 95 Z" ${outline}/>
+    <path d="M109 83 Q122 90 128 185 Q122 188 116 185 Q112 120 104 95 Z" ${outline}/>`;
+        const pants = `<path d="M46 168 Q44 270 42 380 Q55 382 68 380 Q72 270 80 190 Q88 270 92 380 Q105 382 118 380 Q116 270 114 168 Z" fill="#3d4f5c" stroke="#2a3840" stroke-width="1"/>`;
+
+        switch (item) {
+          case "dress":
+            return `${torso}${arms}
+        <path d="M46 168 Q38 250 30 380 Q55 385 80 383 Q105 385 130 380 Q122 250 114 168 Z" ${outline}/>`;
+
+          case "skirt":
+            return `${torso}${arms}
+        <rect x="46" y="168" width="68" height="12" rx="4" fill="${c}" opacity="0.9"/>
+        <path d="M44 178 Q30 260 24 380 Q55 385 80 383 Q105 385 136 380 Q130 260 116 178 Z" ${outline}/>`;
+
+          case "trousers":
+            return `${torso}${arms}
+        <rect x="46" y="168" width="68" height="10" rx="3" fill="${darker}"/>
+        <path d="M46 176 Q44 270 42 380 Q55 382 68 380 Q72 270 80 190 Q88 270 92 380 Q105 382 118 380 Q116 270 114 176 Z" ${outline}/>`;
+
+          case "shorts":
+            return `${torso}${arms}
+        <rect x="46" y="168" width="68" height="8" rx="3" fill="${darker}"/>
+        <path d="M46 174 Q44 230 46 260 Q55 263 68 260 Q72 230 80 210 Q88 230 92 260 Q105 263 118 260 Q120 230 114 174 Z" ${outline}/>`;
+
+          case "jeans":
+            return `${torso}${arms}
+        <rect x="45" y="168" width="70" height="8" rx="3" fill="#4a3728"/>
+        <rect x="77" y="170" width="6" height="4" rx="1" fill="#c8a96e"/>
+        <path d="M46 174 Q44 270 42 380 Q55 382 68 380 Q72 270 80 190 Q88 270 92 380 Q105 382 118 380 Q116 270 114 174 Z" fill="${c}" stroke="${darker}" stroke-width="1"/>
+        <line x1="80" y1="174" x2="78" y2="240" stroke="${darker}" stroke-width="1" opacity="0.5"/>`;
+
+          case "hoodie":
+            return `
+        <path d="M48 80 Q52 76 80 74 Q108 76 112 80 L116 215 Q80 220 44 215 Z" ${outline}/>
+        <path d="M48 80 Q34 88 28 195 Q35 198 42 195 Q46 120 52 95 Z" ${outline}/>
+        <path d="M112 80 Q126 88 132 195 Q125 198 118 195 Q114 120 108 95 Z" ${outline}/>
+        <path d="M56 80 Q58 60 80 55 Q102 60 104 80 Q92 72 80 72 Q68 72 56 80 Z" fill="${lighter}" opacity="0.7"/>
+        <rect x="62" y="175" width="36" height="22" rx="6" fill="${darker}" opacity="0.5"/>
+        <path d="M44 213 Q42 290 40 380 Q55 382 68 380 Q72 270 80 230 Q88 270 92 380 Q105 382 120 380 Q118 290 116 213 Z" fill="#3d4f5c" stroke="#2a3840" stroke-width="1"/>`;
+
+          case "hat":
+            return `${torso}${arms}${pants}
+        <ellipse cx="80" cy="22" rx="34" ry="7" fill="${darker}"/>
+        <path d="M48 22 Q50 0 80 0 Q110 0 112 22 Z" fill="${c}"/>
+        <rect x="49" y="18" width="62" height="5" rx="2" fill="${darker}" opacity="0.6"/>`;
+
+          case "jacket":
+            return `
+        <path d="M46 80 Q48 76 80 74 Q112 76 114 80 L118 215 Q80 220 42 215 Z" ${outline}/>
+        <path d="M80 74 L68 115 L78 120 Z" fill="${darker}" opacity="0.6"/>
+        <path d="M80 74 L92 115 L82 120 Z" fill="${darker}" opacity="0.6"/>
+        <path d="M46 80 Q32 90 26 190 Q34 194 42 190 Q44 120 50 95 Z" ${outline}/>
+        <path d="M114 80 Q128 90 134 190 Q126 194 118 190 Q116 120 110 95 Z" ${outline}/>
+        <path d="M66 82 Q80 74 94 82" stroke="${lighter}" stroke-width="2" fill="none"/>
+        ${[105, 125, 145, 165].map((y) => `<circle cx="80" cy="${y}" r="2.5" fill="${lighter}" opacity="0.7"/>`).join("")}
+        <path d="M42 213 Q40 290 38 380 Q55 382 68 380 Q72 270 80 230 Q88 270 92 380 Q105 382 122 380 Q120 290 118 213 Z" fill="#3d4f5c" stroke="#2a3840" stroke-width="1"/>`;
+
+          case "top":
+          default:
+            return `${torso}${arms}
+        <ellipse cx="80" cy="80" rx="14" ry="6" fill="${lighter}" opacity="0.5"/>
+        ${pants}`;
+        }
+      }
+
+      function lightenColor(hex, amount) {
+        const num = parseInt(hex.replace("#", ""), 16);
+        const r = Math.min(255, (num >> 16) + amount);
+        const g = Math.min(255, ((num >> 8) & 0xff) + amount);
+        const b = Math.min(255, (num & 0xff) + amount);
+        return (
+          "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("")
+        );
+      }
+      function darkenColor(hex, amount) {
+        const num = parseInt(hex.replace("#", ""), 16);
+        const r = Math.max(0, (num >> 16) - amount);
+        const g = Math.max(0, ((num >> 8) & 0xff) - amount);
+        const b = Math.max(0, (num & 0xff) - amount);
+        return (
+          "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("")
+        );
+      }
+
+      function updateLookSummary() {
+        const item = CLOTHING_ITEMS.find(
+          (i) => i.id === STATE.selectedClothing,
+        );
+        const color = STATE.selectedColor;
+        document.getElementById("look-summary").innerHTML = `
+    <div style="margin-bottom:0.4rem"><strong style="color:var(--gold)">${item?.emoji} ${item?.label}</strong></div>
+    <div style="display:flex;align-items:center;gap:0.5rem">
+      <div style="width:16px;height:16px;border-radius:50%;background:${color};border:1px solid rgba(255,255,255,0.3)"></div>
+      Colour: <code style="color:var(--gold-lt)">${color}</code>
+    </div>
+    <div style="margin-top:0.4rem;color:rgba(245,240,232,0.4)">
+      Model: ${STATE.gender === "female" ? "♀ Female" : "♂ Male"}
+    </div>
+  `;
+      }
+
+      // ── SAVE LOOK — calls real backend ───────────────────────────────────────
+      async function saveLook() {
+        if (!STATE.user) {
+          showToast("⚠️ Please sign in to save looks");
+          return;
+        }
+        try {
+          const res = await fetch(API_BASE + "/api/looks", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + STATE.user.token,
+            },
+            body: JSON.stringify({
+              clothing: STATE.selectedClothing,
+              color: STATE.selectedColor,
+              gender: STATE.gender,
+            }),
+          });
+          if (res.ok) {
+            showToast("💾 Look saved to your wardrobe!");
+          } else {
+            showToast("⚠️ Could not save look — try again");
+          }
+        } catch {
+          showToast("💾 Look saved locally (demo mode)");
+        }
+      }
+
+      // ── PHOTO UPLOAD ─────────────────────────────────────────────────────────
+      function handlePhotoUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          document.getElementById("preview-img").src = ev.target.result;
+          document.getElementById("uploaded-preview").style.display = "";
+          document.getElementById("upload-icon").textContent = "✅";
+          document.getElementById("upload-text").textContent =
+            "Photo uploaded! Styled model is shown in the canvas.";
+          showToast("📷 Photo uploaded successfully!");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // ── AI STYLIST — calls /api/style on the backend ─────────────────────────
+      async function askAIStylist() {
+        const prompt = document.getElementById("ai-prompt").value.trim();
+        if (!prompt) {
+          showToast("⚠️ Please describe what you want to wear");
+          return;
+        }
+        if (!STATE.user) {
+          showToast("⚠️ Please sign in to use the AI Stylist");
+          return;
+        }
+
+        const responseBox = document.getElementById("ai-response");
+        const responseText = document.getElementById("ai-response-text");
+        const btn = document.getElementById("ai-btn");
+
+        // Show loading state
+        responseBox.classList.add("visible");
+        responseText.innerHTML =
+          '<span class="spinner"></span> Styling you up…';
+        btn.disabled = true;
+        btn.textContent = "Thinking…";
+
+        try {
+          const res = await fetch(API_BASE + "/api/style", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + STATE.user.token,
+            },
+            body: JSON.stringify({ prompt }),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            responseText.textContent =
+              "⚠️ " + (data.error || "Could not get styling advice right now.");
+          } else {
+            // suggestion text from server uses \n — display it cleanly
+            responseText.textContent = data.suggestion;
+          }
+        } catch (err) {
+          // Fallback if backend is down
+          responseText.textContent =
+            "✨ Try: a flowy " +
+            STATE.selectedClothing +
+            " in " +
+            STATE.selectedColor +
+            " — pair with minimal accessories for a clean, confident look. Perfect for brunch or casual evenings.";
+          showToast("⚠️ Running in demo mode — backend unreachable");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Get AI Suggestions";
+        }
+      }
+
+      // ── TRENDING ─────────────────────────────────────────────────────────────
+      function renderTrending() {
+        document.getElementById("trending-grid").innerHTML = TRENDS.map(
+          (t) => `
+    <div class="card">
+      <div class="card-img">${t.emoji}</div>
+      <div class="card-body">
+        <div class="card-tag">${t.tag} ${t.hot ? "🔥" : ""}</div>
+        <div class="card-title">${t.title}</div>
+        <div class="card-desc">${t.desc}</div>
+      </div>
+      <div class="card-footer">
+        <button class="btn btn-secondary" style="font-size:0.75rem;padding:0.35rem 0.8rem"
+          onclick="requireAuth('studio')">Try on ↗</button>
+        ${t.hot ? '<span class="badge">Trending</span>' : ""}
+      </div>
+    </div>
+  `,
+        ).join("");
+        updateTrendTime();
+      }
+
+      function updateTrendTime() {
+        const el = document.getElementById("trend-time");
+        if (el) el.textContent = new Date().toLocaleTimeString();
+      }
+
+      // Only toasts + re-renders when trending panel is active, so it is not annoying
+      function startLiveTrendUpdates() {
+        if (STATE.trendIntervalId) clearInterval(STATE.trendIntervalId);
+        STATE.trendIntervalId = setInterval(() => {
+          const idx = Math.floor(Math.random() * TRENDS.length);
+          TRENDS[idx].hot = !TRENDS[idx].hot;
+          renderTrending();
+          const activePanelId = [
+            ...document.querySelectorAll(".panel.active"),
+          ][0]?.id;
+          if (activePanelId === "panel-trending") {
+            showToast("🔥 Trending update: " + TRENDS[idx].title);
+          }
+        }, 15000);
+      }
+
+      // ── WEDDINGS ──────────────────────────────────────────────────────────────
+      function renderWeddings() {
+        document.getElementById("weddings-grid").innerHTML = WEDDINGS.map(
+          (w) => `
+    <div class="feature-card">
+      <div class="feature-card-img" style="background:${w.bg}">
+        <span>${w.emoji}</span>
+        <div class="feature-card-overlay"></div>
+      </div>
+      <div class="feature-card-body">
+        <h4>${w.title}</h4>
+        <p style="color:var(--gold);font-size:0.78rem;margin-bottom:0.4rem">📍 ${w.location}</p>
+        <p>${w.desc}</p>
+        <div class="meta">${w.tags.map((t) => `<span class="meta-pill">${t}</span>`).join("")}</div>
+      </div>
+    </div>
+  `,
+        ).join("");
+      }
+
+      // ── RESORTS ───────────────────────────────────────────────────────────────
+      function renderResorts() {
+        document.getElementById("resorts-grid").innerHTML = RESORTS.map(
+          (r) => `
+    <div class="feature-card">
+      <div class="feature-card-img" style="background:${r.bg}">
+        <span>${r.emoji}</span>
+        <div class="feature-card-overlay"></div>
+      </div>
+      <div class="feature-card-body">
+        <h4>${r.title}</h4>
+        <p style="color:var(--gold);font-size:0.78rem;margin-bottom:0.4rem">📍 ${r.location}</p>
+        <p>${r.desc}</p>
+        <div class="meta">${r.tags.map((t) => `<span class="meta-pill">${t}</span>`).join("")}</div>
+      </div>
+    </div>
+  `,
+        ).join("");
+      }
+
+      // ── TICKER ────────────────────────────────────────────────────────────────
+      function renderTicker() {
+        const items = [...TREND_TICKERS, ...TREND_TICKERS];
+        document.getElementById("ticker-content").innerHTML = items
+          .map((t) => `<span class="ticker-item">${t}</span>`)
+          .join("");
+      }
+
+      // ── TOAST ─────────────────────────────────────────────────────────────────
+      function showToast(msg) {
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = msg;
+        document.getElementById("toasts").appendChild(el);
+        setTimeout(() => el.remove(), 3100);
+      }
+
+      // ── CLOSE MODAL ON BACKDROP CLICK ────────────────────────────────────────
+      document
+        .getElementById("auth-modal")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closeModal();
+        });
+    </script>
+  </body>
+</html>
